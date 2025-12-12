@@ -1,0 +1,68 @@
+spring:
+  profiles:
+    active: test
+  application:
+    name: edc-scheduler
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/edc_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&useLegacyDatetimeCode=false
+    username: root
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+        types:
+          java-time:
+            default-jdbc-type: TIMESTAMP
+    defer-datasource-initialization: true
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    time-zone: UTC
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    edc: INFO
+    org.hibernate.SQL: INFO
+    org.hibernate.type.descriptor.sql.BasicBinder: INFO
+
+
+edc:
+  api:
+    base-url: https://edc-organizationA.io
+    key: c3VwZXItdXNlcg==.c3VwZXItc2VjcmV0LWtleQo=
+    client:
+      base-timeout: 5000   # connection timeout (ms)
+      read-timeout: 10000  # response read timeout (ms)
+      retry:
+        max-attempts: 3   # retry attempts in case of error
+        backoff-ms: 2000 # interval between attempts (ms)
+
+  scheduler:
+      polling:
+        delay: 5000   # polling interval (ms)
